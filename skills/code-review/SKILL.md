@@ -20,3 +20,7 @@ Read each stage when it becomes relevant. Carry the diff revisions, behavior map
 7. [Deliver the review](stages/review-output.md). Include the diagram, local fixes, applicable findings, and the test plan. Attach actionable comments to the current diff.
 
 Respect a read-only request or a review surface that only provides a diff. In that case, prepare exact suggestions for fixes that you can substantiate. Keep local edits distinct from changes already present on a remote PR. Posting requires user authorization. Finish with no findings when the evidence supports that result.
+
+## Interactive report
+
+When the user asks for an interactive artifact, read [the report guide](artifact/README.md) and shape the verified review using [the example](artifact/example.json). Generate the standalone HTML for browser use, or call `open_review_report` if the user wants the report in a compatible MCP Apps host and the tool is available. Keep the report’s checks and evidence aligned with the review, and distinguish checks that ran from checks the reader can try. Follow the same sharing and posting authorization as for the rest of the review.
