@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code review report</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 16px/1.55 system-ui, sans-serif;
+    color: #202c25;
+    background: #faf9f3;
+    --line: #d7dfd4;
+    --muted: #526056;
+    --accent: #24543b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 860px; margin: auto; padding: clamp(20px, 5vw, 52px); overflow-wrap: anywhere; }
+  header { padding-bottom: 24px; border-bottom: 2px solid var(--accent); }
+  h1 { font: 500 clamp(2rem, 6vw, 3.4rem)/1.04 Georgia, serif; letter-spacing: -.04em; margin: 0 0 12px; }
+  h2 { font: 500 1.75rem Georgia, serif; margin: 0 0 10px; }
+  p { margin: 6px 0; }
+  header p, .location, #context-status { color: var(--muted); }
+  section { margin-top: 24px; }
+  details, .check { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 650; }
+  summary::marker { color: var(--accent); }
+  .detail { margin-left: 18px; }
+  .tag, .location { font: .81rem/1.6 ui-monospace, monospace; }
+  .tag { color: #733a21; margin-right: 8px; }
+  .check label { display: flex; align-items: baseline; gap: 8px; font-weight: 650; }
+  input { accent-color: var(--accent); }
+  .check p { margin-left: 24px; }
+  .check .status { color: var(--muted); font-size: .88rem; }
+  button {
+    background: var(--accent);
+    color: white;
+    border: 0;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font: inherit;
+    cursor: pointer;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+<main>
+  <header>
+    <h1 id="report-title">Code review report</h1>
+    <p id="report-summary">Waiting for a review report.</p>
+  </header>
+  <div id="report" hidden>
+    <section>
+      <h2>Review flow</h2>
+      <div id="stages"></div>
+    </section>
+    <section>
+      <h2>Findings</h2>
+      <div id="findings"></div>
+    </section>
+    <section>
+      <h2>Verification</h2>
+      <div id="checks"></div>
+    </section>
+    <section id="assistant" hidden>
+      <button id="share-context" type="button">Share checked items with assistant</button>
+      <p id="context-status" role="status"></p>
+    </section>
+  </div>
+  <noscript>Enable JavaScript to view this report.</noscript>
+</main>
+<script id="report-data" type="application/json">null</script>
+<script>
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function disclosure(title, ...content) {
+    const item = element("details");
+    const body = element("div", null, "detail");
+    body.append(...content);
+    item.append(element("summary", title), body);
+    return item;
+  }
+
+  function render(report) {
+    document.getElementById("report-title").textContent = report.title;
+    document.getElementById("report-summary").textContent = report.summary;
+    document.getElementById("stages").replaceChildren(
+      ...report.stages.map(stage => disclosure(stage.title, element("p", stage.detail)))
+    );
+    const findings = report.findings.map(finding => {
+      const item = disclosure(
+        finding.title,
+        element("p", finding.location, "location"),
+        element("p", finding.evidence),
+        element("p", finding.recommendation)
+      );
+      item.querySelector("summary").prepend(element("span", finding.label, "tag"));
+      return item;
+    });
+    const findingsList = document.getElementById("findings");
+    findingsList.replaceChildren(...findings);
+    if (!findings.length) findingsList.append(element("p", "No substantiated findings."));
+    const checks = report.checks.map(check => {
+      const item = element("div", null, "check");
+      const input = element("input");
+      input.type = "checkbox";
+      input.value = check.title;
+      const label = element("label");
+      label.append(input, check.title);
+      const status = { proposed: "Proposed check", passed: "Passed in review", failed: "Failed in review" };
+      item.append(
+        label,
+        element("p", status[check.status], "status"),
+        element("p", check.steps),
+        element("p", "Expected: " + check.expected)
+      );
+      return item;
+    });
+    const checksList = document.getElementById("checks");
+    checksList.replaceChildren(...checks);
+    if (!checks.length) checksList.append(element("p", "No checks recorded."));
+    document.getElementById("context-status").textContent = "";
+    document.getElementById("report").hidden = false;
+  }
+
+  const embedded = JSON.parse(document.getElementById("report-data").textContent);
+  if (embedded) render(embedded);
+  document.addEventListener("review-report", event => render(event.detail));
+</script>
+<!-- MCP_BRIDGE -->
+</html>

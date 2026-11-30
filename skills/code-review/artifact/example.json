@@ -1,0 +1,45 @@
+{
+  "title": "Review: Retry a checkout request",
+  "summary": "An illustrative review of a change that retries payment after a timeout.",
+  "stages": [
+    {
+      "title": "Trace the changed behaviour",
+      "detail": "Follow the checkout button through the payment API. On a timeout, the caller submits the request again. Check what happens when the payment succeeds before the response gets lost."
+    },
+    {
+      "title": "Read the repository standards",
+      "detail": "Check the guidance near the checkout code and preserve the existing request and response contract while making any routine fixes."
+    },
+    {
+      "title": "Check the spec and failure path",
+      "detail": "The spec calls for a retry after a timeout. The retry must represent the same payment attempt even if the first response never reaches the caller."
+    },
+    {
+      "title": "Record the finding and verification",
+      "detail": "Anchor the comment to where the retry builds a new request. Test the invariant by simulating a payment that succeeds before its response times out."
+    }
+  ],
+  "findings": [
+    {
+      "label": "issue (blocking)",
+      "title": "Reuse the payment key on retry",
+      "location": "checkout/payment.ts:48 · illustrative file",
+      "evidence": "The retry creates a new key. If the first request succeeded before the response timed out, the payment provider sees both requests as distinct attempts.",
+      "recommendation": "Generate the key once for a checkout attempt and reuse it across retries."
+    }
+  ],
+  "checks": [
+    {
+      "title": "Simulate a lost response after payment succeeds",
+      "steps": "Have the fake provider record the payment, then return a timeout. Let the caller retry.",
+      "expected": "The provider records one charge and receives the same payment key on both requests.",
+      "status": "proposed"
+    },
+    {
+      "title": "Start a separate checkout",
+      "steps": "Submit a new checkout after the successful retry.",
+      "expected": "The new checkout uses a new key.",
+      "status": "proposed"
+    }
+  ]
+}
